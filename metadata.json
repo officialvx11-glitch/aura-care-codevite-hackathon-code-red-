@@ -1,0 +1,10 @@
+{
+  "name": "Remix AURA Care AI",
+  "description": "Voice-first autonomous hospital receptionist and continuous patient journey operations platform.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

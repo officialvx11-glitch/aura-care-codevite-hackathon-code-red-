@@ -1,0 +1,506 @@
+{
+  "entities": {
+    "Patient": {
+      "title": "Patient",
+      "description": "Synthetic patient profile owned by a verified user or managed by authorized staff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mrn": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "dob": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi", "en-hi"] },
+        "emergencyContact": { "type": "string", "maxLength": 140 },
+        "verified": { "type": "boolean" },
+        "contextVersion": { "type": "integer" },
+        "isSyntheticDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "mrn", "fullName", "phone", "dob", "preferredLanguage", "verified", "contextVersion", "isSyntheticDemo", "createdAt", "updatedAt"]
+    },
+    "VerificationSession": {
+      "title": "VerificationSession",
+      "description": "Clearly labeled demo identity verification session (never production OTP auth).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "method": { "type": "string", "enum": ["demo_phone_dob_otp"] },
+        "isDemoVerification": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["verified", "expired"] },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "patientId", "method", "isDemoVerification", "status", "expiresAt", "createdAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Hospital outpatient department catalog entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "wing": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "floor": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "operatingHours": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "wing", "floor", "operatingHours", "updatedAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Fictional hospital consultant directory entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "departmentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "wing": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "languages": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "departmentId", "departmentName", "wing", "updatedAt"]
+    },
+    "AppointmentSlot": {
+      "title": "AppointmentSlot",
+      "description": "Transactional appointment slot inventory (non-PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "doctorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "departmentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "wing": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slotDate": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "slotTime": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "status": { "type": "string", "enum": ["available", "booked", "blocked"] },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "doctorId", "doctorName", "departmentId", "departmentName", "wing", "slotDate", "slotTime", "status", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient appointment bound to an ownerUid and transactional slot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mrn": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "slotId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "doctorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "slotDate": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "slotTime": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "locationWing": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["scheduled", "pre_visit_ready", "checked_in", "in_consultation", "completed", "cancelled"] },
+        "queueToken": { "type": "string", "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "patientId", "patientName", "mrn", "slotId", "department", "doctorName", "slotDate", "slotTime", "locationWing", "status", "createdAt", "updatedAt"]
+    },
+    "PatientJourney": {
+      "title": "PatientJourney",
+      "description": "Durable 17-state patient-journey orchestration record with optimistic versioning, milestones, pending task preservation, confirmation status, and consent flags.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "journeyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "verifiedPatientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "verifiedSessionId": { "type": "string", "maxLength": 128 },
+        "lastVerifiedConversationId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mrn": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "currentState": {
+          "type": "string",
+          "enum": [
+            "NEW_CONTACT",
+            "IDENTITY_PENDING",
+            "REGISTRATION_PENDING",
+            "VERIFIED",
+            "INTAKE_PENDING",
+            "INTAKE_COMPLETE",
+            "SCHEDULING",
+            "CONFIRMATION_PENDING",
+            "APPOINTMENT_BOOKED",
+            "PREPARATION",
+            "CHECKED_IN",
+            "WAITING_IN_QUEUE",
+            "VISIT_COMPLETED",
+            "FOLLOWUP_PENDING",
+            "JOURNEY_COMPLETED",
+            "HUMAN_HANDOFF_PENDING",
+            "HUMAN_HANDOFF_ACKNOWLEDGED"
+          ]
+        },
+        "currentStage": { "type": "string", "maxLength": 40 },
+        "previousState": { "type": "string", "maxLength": 40 },
+        "preHandoffState": { "type": "string", "maxLength": 40 },
+        "subflow": {
+          "type": "string",
+          "enum": ["none", "onboarding", "booking", "reschedule", "cancel", "preparation", "checkin", "followup", "status_inquiry", "handoff"]
+        },
+        "completedMilestones": { "type": "array", "description": "Bounded milestone timeline (max 30 items)" },
+        "pendingAction": { "type": "object", "description": "Preserved pending task across topic switches" },
+        "verifiedAdministrativeInfo": { "type": "object", "description": "Previously verified administrative fields" },
+        "currentLanguage": { "type": "string", "enum": ["en", "hi", "en-hi"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi", "en-hi"] },
+        "confirmationStatus": { "type": "object", "description": "Current confirmation state bound to stateVersion" },
+        "previousCommittedTransaction": { "type": "object", "description": "Last idempotent committed transaction" },
+        "stateVersion": { "type": "integer" },
+        "timestamps": { "type": "object", "description": "Lifecycle timestamps" },
+        "applicableConsentFlags": { "type": "object", "description": "Administrative and notification consent flags" },
+        "activeAppointmentId": { "type": "string", "maxLength": 128 },
+        "intakeSummary": { "type": "string", "maxLength": 600 },
+        "lastSummary": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "journeyId",
+        "ownerUid",
+        "patientId",
+        "verifiedPatientId",
+        "conversationId",
+        "patientName",
+        "mrn",
+        "currentState",
+        "subflow",
+        "completedMilestones",
+        "verifiedAdministrativeInfo",
+        "currentLanguage",
+        "preferredLanguage",
+        "confirmationStatus",
+        "stateVersion",
+        "timestamps",
+        "applicableConsentFlags",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Voice or chat conversation session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "language": { "type": "string", "enum": ["en", "hi", "en-hi"] },
+        "status": { "type": "string", "enum": ["active", "escalated", "human_active", "ended"] },
+        "takeoverActive": { "type": "boolean" },
+        "assignedStaffEmail": { "type": "string", "maxLength": 160 },
+        "handoffId": { "type": "string", "maxLength": 128 },
+        "turnCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "language", "status", "turnCount", "createdAt", "updatedAt"]
+    },
+    "ConversationEvent": {
+      "title": "ConversationEvent",
+      "description": "Individual turn or tool/safety/staff_human event linked to a conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "speaker": { "type": "string", "enum": ["patient", "aura", "system_safety", "staff_human"] },
+        "staffLabel": { "type": "string", "maxLength": 160 },
+        "handoffId": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "language": { "type": "string", "enum": ["en", "hi", "en-hi"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "conversationId", "speaker", "text", "language", "createdAt"]
+    },
+    "Checkin": {
+      "title": "Checkin",
+      "description": "Hospital arrival check-in event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "queueToken": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "wing": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "checkedInAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "patientId", "appointmentId", "queueToken", "wing", "checkedInAt"]
+    },
+    "QueueEntry": {
+      "title": "QueueEntry",
+      "description": "Department queue tracking entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "queueToken": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "estimatedWaitMinutes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "called", "in_room", "completed"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "patientId", "appointmentId", "department", "queueToken", "estimatedWaitMinutes", "status", "updatedAt"]
+    },
+    "BillingRecord": {
+      "title": "BillingRecord",
+      "description": "Administrative invoice and insurance status record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mrn": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "invoiceNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "serviceDescription": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "amountInr": { "type": "integer" },
+        "insuranceStatus": { "type": "string", "enum": ["cashless_approved", "co_pay_due", "self_pay", "settled"] },
+        "paymentStatus": { "type": "string", "enum": ["paid", "pending", "partially_paid"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "patientId", "mrn", "invoiceNumber", "serviceDescription", "amountInr", "insuranceStatus", "paymentStatus", "updatedAt"]
+    },
+    "LabReport": {
+      "title": "LabReport",
+      "description": "Diagnostic report availability record (administrative status only, no clinical interpretation).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mrn": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "reportName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "reportStatus": { "type": "string", "enum": ["processing", "ready_at_desk", "released_to_portal"] },
+        "pickupDesk": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "patientId", "mrn", "reportName", "department", "reportStatus", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Synthetic in-app patient notification (never claims real SMS or WhatsApp delivery).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "channel": { "type": "string", "enum": ["synthetic_in_app"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "patientId", "channel", "title", "message", "read", "createdAt"]
+    },
+    "Followup": {
+      "title": "Followup",
+      "description": "Post-visit administrative follow-up schedule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "followupDate": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "status": { "type": "string", "enum": ["scheduled", "confirmed_by_patient", "reschedule_requested", "completed"] },
+        "administrativeNotes": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "patientId", "patientName", "appointmentId", "department", "followupDate", "status", "updatedAt"]
+    },
+    "KnowledgeArticle": {
+      "title": "KnowledgeArticle",
+      "description": "Approved fictional administrative hospital knowledge document with governance metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["visiting_hours", "departments", "pre_visit_prep", "billing_insurance", "navigation", "safety_policy", "timings", "procedures", "faqs"] },
+        "summary": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "details": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "approvedContent": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "hindiSummary": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "source": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "version": { "type": "integer" },
+        "approvalStatus": { "type": "string", "enum": ["approved", "draft", "archived"] },
+        "procedureTag": { "type": "string", "maxLength": 80 },
+        "lastUpdatedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "summary", "details", "approvedContent", "hindiSummary", "source", "version", "approvalStatus", "lastUpdatedAt", "updatedAt"]
+    },
+    "HumanHandoff": {
+      "title": "HumanHandoff",
+      "description": "Structured human escalation summary ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "journeyId": { "type": "string", "maxLength": 128 },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "maskedPatientIdentity": { "type": "string", "maxLength": 160 },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "priority": { "type": "string", "enum": ["critical", "high", "standard"] },
+        "safetyTier": { "type": "string", "enum": ["ROUTINE", "CLINICAL_OR_UNCERTAIN", "URGENT_OR_DISTRESSED", "SECURITY_VIOLATION"] },
+        "urgencyCategory": { "type": "string", "enum": ["emergency_urgent", "distress_priority", "clinical_review", "coordinator_assist", "security_privacy"] },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "conversationSummary": { "type": "string", "maxLength": 1000 },
+        "collectedAdminInfo": { "type": "string", "maxLength": 600 },
+        "lastCompletedAction": { "type": "string", "maxLength": 500 },
+        "pendingTasks": { "type": "string", "maxLength": 500 },
+        "verificationStatus": { "type": "string", "enum": ["verified", "unverified", "registration_pending"] },
+        "recommendedStaffAction": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "acknowledged", "accepted", "resolved"] },
+        "handoffState": { "type": "string", "enum": ["PENDING", "ACKNOWLEDGED", "STAFF_CONNECTED", "RESOLVED"] },
+        "resolutionStatus": { "type": "string", "enum": ["pending", "staff_acknowledged", "staff_joined_active", "resolved_returned_to_ai", "resolved_offline"] },
+        "staffAcknowledged": { "type": "boolean" },
+        "responseTimeMs": { "type": "integer" },
+        "acknowledgedAt": { "type": "string", "maxLength": 40 },
+        "acknowledgedByEmail": { "type": "string", "maxLength": 160 },
+        "acceptedAt": { "type": "string", "maxLength": 40 },
+        "acceptedByEmail": { "type": "string", "maxLength": 160 },
+        "assignedStaffEmail": { "type": "string", "maxLength": 160 },
+        "assignedStaffUid": { "type": "string", "maxLength": 128 },
+        "resolvedAt": { "type": "string", "maxLength": 40 },
+        "resolvedByEmail": { "type": "string", "maxLength": 160 },
+        "resolutionNotes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "conversationId", "patientName", "priority", "reason", "recommendedStaffAction", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Redacted append-only operational and clinical safety audit event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "entityType": { "type": "string", "enum": ["patient", "journey", "appointment", "handoff", "conversation", "knowledge", "eval", "seed", "billing", "checkin", "agent", "safety"] },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "outcome": { "type": "string", "enum": ["success", "blocked", "escalated", "error"] },
+        "details": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "actorLabel", "action", "entityType", "entityId", "outcome", "details", "createdAt"]
+    },
+    "EvaluationResult": {
+      "title": "EvaluationResult",
+      "description": "Persisted live safety and routing evaluation suite run.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "executedByEmail": { "type": "string", "maxLength": 160 },
+        "geminiConnected": { "type": "boolean" },
+        "passedCount": { "type": "integer" },
+        "totalCount": { "type": "integer" },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "executedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "geminiConnected", "passedCount", "totalCount", "executedAt"]
+    }
+  },
+  "firestore": {
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/Patient" },
+      "description": "Synthetic patient profiles scoped by ownerUid or staff."
+    },
+    "/verification_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/VerificationSession" },
+      "description": "Clearly labeled demo identity verification sessions."
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "AURA Demo Hospital departments catalog."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Fictional consultant directory."
+    },
+    "/appointment_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/AppointmentSlot" },
+      "description": "Transactional outpatient appointment slots."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Confirmed patient appointments."
+    },
+    "/patient_journeys/{journeyId}": {
+      "schema": { "$ref": "#/entities/PatientJourney" },
+      "description": "Persistent patient-journey state machine records."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Multilingual receptionist conversation sessions."
+    },
+    "/conversation_events/{eventId}": {
+      "schema": { "$ref": "#/entities/ConversationEvent" },
+      "description": "Transcript turns and safety/tool events."
+    },
+    "/checkins/{checkinId}": {
+      "schema": { "$ref": "#/entities/Checkin" },
+      "description": "Hospital arrival check-ins."
+    },
+    "/queues/{queueId}": {
+      "schema": { "$ref": "#/entities/QueueEntry" },
+      "description": "Department waiting queue records."
+    },
+    "/billing_records/{billingId}": {
+      "schema": { "$ref": "#/entities/BillingRecord" },
+      "description": "Billing and cashless insurance status records."
+    },
+    "/lab_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/LabReport" },
+      "description": "Diagnostic report availability records."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Synthetic in-app patient notifications."
+    },
+    "/followups/{followupId}": {
+      "schema": { "$ref": "#/entities/Followup" },
+      "description": "Post-visit follow-up records."
+    },
+    "/hospital_knowledge/{articleId}": {
+      "schema": { "$ref": "#/entities/KnowledgeArticle" },
+      "description": "Approved fictional administrative knowledge documents."
+    },
+    "/human_handoffs/{handoffId}": {
+      "schema": { "$ref": "#/entities/HumanHandoff" },
+      "description": "Structured human escalation summary tickets."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Redacted append-only operational and safety audit logs."
+    },
+    "/evaluation_results/{evalId}": {
+      "schema": { "$ref": "#/entities/EvaluationResult" },
+      "description": "Live evaluation suite run summaries."
+    }
+  }
+}

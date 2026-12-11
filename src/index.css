@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #F5F3ED;
+  --color-ivory-muted: #EBE7DD;
+  --color-obsidian: #0B1814;
+  --color-ink: #172C28;
+  --color-ink-muted: #4A5D59;
+  --color-forest: #174C43;
+  --color-forest-hover: #103A33;
+  --color-sage: #B8C9B5;
+  --color-sage-surface: #DCE8DF;
+  --color-champagne: #C5AB7C;
+  --color-graphite: #232725;
+  --color-alert: #B63D3D;
+  --color-alert-bg: #F9EBEB;
+
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #F5F3ED;
+    color: #172C28;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-offset: 2px;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #174C43;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lightweight 2-3% tactile textures (SVG data URIs, zero heavy external assets) */
+.aura-paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.028'/%3E%3C/svg%3E");
+}
+
+.aura-grid-surface {
+  background-image:
+    linear-gradient(to right, rgba(23, 44, 40, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 44, 40, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.aura-obsidian-grid {
+  background-image:
+    linear-gradient(to right, rgba(197, 171, 124, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(197, 171, 124, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@layer components {
+  .glass-btn {
+    @apply rounded-lg border border-[#172C28]/18 bg-white/65 backdrop-blur-md text-[#172C28] shadow-[0_4px_14px_-4px_rgba(23,44,40,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-150 hover:bg-white/90 hover:border-[#172C28]/32 hover:shadow-[0_8px_20px_-4px_rgba(23,44,40,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] hover:-translate-y-px active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .glass-btn-primary {
+    @apply rounded-lg border border-white/25 bg-[#174C43]/90 backdrop-blur-md text-[#F5F3ED] shadow-[0_8px_22px_-6px_rgba(23,76,67,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-150 hover:bg-[#103A33]/95 hover:border-white/35 hover:shadow-[0_12px_26px_-6px_rgba(23,76,67,0.52),inset_0_1px_0_rgba(255,255,255,0.38)] hover:-translate-y-px active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .glass-btn-dark {
+    @apply rounded-lg border border-[#C5AB7C]/30 bg-[#0B1814]/92 backdrop-blur-md text-[#F5F3ED] shadow-[0_8px_22px_-6px_rgba(11,24,20,0.45),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all duration-150 hover:bg-[#122620]/95 hover:border-[#C5AB7C]/50 hover:-translate-y-px active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .glass-btn-sage {
+    @apply rounded-lg border border-[#174C43]/30 bg-[#DCE8DF]/70 backdrop-blur-md text-[#172C28] shadow-[0_4px_14px_-4px_rgba(23,76,67,0.16),inset_0_1px_0_rgba(255,255,255,0.75)] transition-all duration-150 hover:bg-[#DCE8DF]/95 hover:border-[#174C43]/45 hover:-translate-y-px active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .glass-btn-danger {
+    @apply rounded-lg border border-white/25 bg-[#B63D3D]/90 backdrop-blur-md text-white shadow-[0_8px_22px_-6px_rgba(182,61,61,0.4),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-150 hover:bg-[#993232]/95 hover:border-white/35 hover:-translate-y-px active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .glass-btn-danger-soft {
+    @apply rounded-lg border border-[#B63D3D]/35 bg-[#F9EBEB]/75 backdrop-blur-md text-[#B63D3D] shadow-[0_4px_14px_-4px_rgba(182,61,61,0.15),inset_0_1px_0_rgba(255,255,255,0.75)] transition-all duration-150 hover:bg-[#F3D8D8]/95 hover:border-[#B63D3D]/50 hover:-translate-y-px active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .glass-btn-subtle {
+    @apply rounded-lg border border-[#172C28]/12 bg-white/45 backdrop-blur-sm text-[#4A5D59] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] transition-all duration-150 hover:bg-white/80 hover:border-[#172C28]/25 hover:text-[#172C28] disabled:opacity-50 disabled:pointer-events-none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
